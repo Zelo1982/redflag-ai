@@ -2,142 +2,149 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
-<title>Red Flag AI — Text & Chat Detector</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Red Flag AI — Text Message & Manipulation Detector</title>
 <style>
 *{box-sizing:border-box;margin:0;padding:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
-body{background:#09090b;color:#fafafa;display:flex;justify-content:center;min-height:100vh;padding:16px}
-.app{width:100%;max-width:440px;background:#18181b;border:1px solid #27272a;border-radius:20px;padding:20px;box-shadow:0 20px 50px rgba(0,0,0,.6)}
-.top{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px}
-h1{font-size:22px;font-weight:800;color:#f43f5e}
-.badge{background:#27272a;padding:5px 10px;border-radius:20px;font-size:12px;font-weight:700;color:#fbbf24}
-p.sub{font-size:13px;color:#a1a1aa;margin-bottom:14px}
-select,textarea{width:100%;background:#09090b;border:1px solid #3f3f46;color:#fff;border-radius:12px;padding:12px;font-size:14px;margin-bottom:10px;outline:none}
-textarea{height:110px;resize:none}
-.btn{width:100%;padding:13px;border:none;border-radius:12px;font-size:15px;font-weight:800;cursor:pointer;margin-bottom:8px;color:#fff}
-.btn-red{background:linear-gradient(135deg,#e11d48,#be123c)}
-.btn-pro{background:linear-gradient(135deg,#f59e0b,#d97706)}
-.res{background:#09090b;border:1px solid #3f3f46;border-radius:14px;padding:14px;margin-top:10px;display:none}
-.score{font-size:32px;font-weight:900;color:#f43f5e;margin-bottom:4px}
-.verdict{font-size:14px;font-weight:700;color:#fbbf24;margin-bottom:8px}
-.box{background:#18181b;padding:10px;border-radius:10px;font-size:13px;color:#e4e4e7;margin-bottom:8px;line-height:1.4}
-.share{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;margin-top:8px}
-.sbtn{padding:9px;border:none;border-radius:8px;font-size:12px;font-weight:700;color:#fff;cursor:pointer}
-.modal{position:fixed;inset:0;background:rgba(0,0,0,.85);display:none;align-items:center;justify-content:center;padding:20px;z-index:20}
-.mbox{background:#18181b;border:1px solid #f59e0b;border-radius:18px;padding:22px;max-width:360px;width:100%;text-align:center}
+body{background:#09090b;color:#f4f4f5;min-height:100vh;display:flex;justify-content:center;padding:18px}
+.app{width:100%;max-width:460px;display:flex;flex-direction:column;gap:14px}
+.top{display:flex;justify-content:space-between;align-items:center}
+.logo{font-size:22px;font-weight:900;letter-spacing:-.5px;color:#ef4444}
+.badge{background:#18181b;border:1px solid #27272a;padding:6px 12px;border-radius:99px;font-size:12px;font-weight:700;color:#a1a1aa}
+.badge.pro{border-color:#eab308;color:#facc15}
+.sub{color:#a1a1aa;font-size:14px;line-height:1.4}
+textarea{width:100%;height:130px;background:#18181b;border:1px solid #27272a;border-radius:14px;padding:14px;color:#fff;font-size:15px;resize:none;outline:none}
+textarea:focus{border-color:#ef4444}
+.btn{width:100%;padding:15px;border:none;border-radius:14px;font-size:16px;font-weight:800;cursor:pointer;transition:.15s}
+.btn:active{transform:scale(.98)}
+.btn-main{background:linear-gradient(135deg,#dc2626,#ef4444);color:#fff;box-shadow:0 8px 24px rgba(239,68,68,.35)}
+.btn-main:disabled{opacity:.6;cursor:wait}
+.btn-pro{background:linear-gradient(135deg,#d97706,#f59e0b);color:#09090b;box-shadow:0 8px 24px rgba(245,158,11,.25)}
+.card{background:#18181b;border:1px solid #27272a;border-radius:16px;padding:18px;display:none;flex-direction:column;gap:12px}
+.score-row{display:flex;align-items:center;justify-content:space-between}
+.score{font-size:32px;font-weight:900;color:#ef4444}
+.rtitle{font-size:17px;font-weight:800;color:#f87171}
+.analysis{font-size:14px;line-height:1.5;color:#e4e4e7}
+.reply-box{background:#09090b;border:1px dashed #3f3f46;border-radius:12px;padding:12px;font-size:14px;color:#a7f3d0;line-height:1.4}
+.copy-btn{background:#27272a;color:#fff;border:none;padding:8px 12px;border-radius:8px;font-size:12px;font-weight:700;cursor:pointer;align-self:flex-start}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.85);display:none;align-items:center;justify-content:center;padding:20px;z-index:50}
+.modal-box{background:#18181b;border:1px solid #3f3f46;border-radius:20px;padding:24px;max-width:400px;width:100%;text-align:center;display:flex;flex-direction:column;gap:14px}
+.modal-box h2{font-size:22px;font-weight:900;color:#facc15}
+.modal-box p{font-size:14px;color:#d4d4d8;line-height:1.5}
+.close-txt{color:#71717a;font-size:13px;cursor:pointer;margin-top:4px}
 </style>
 </head>
 <body>
 <div class="app">
   <div class="top">
-    <h1>🚩 RED FLAG AI</h1>
-    <div class="badge" id="credits">2 Free Checks</div>
+    <div class="logo">🚩 RED FLAG AI</div>
+    <div id="statusBadge" class="badge">2 Free Checks Left</div>
   </div>
-  <p class="sub">Paste any text message below to expose hidden manipulation, lies & toxic patterns.</p>
-  <select id="sender">
-    <option value="Partner / Crush">💔 Partner / Dating / Crush</option>
-    <option value="Boss / Coworker">💼 Boss / Work</option>
-    <option value="Friend">🤝 Friend</option>
-    <option value="Seller / Scam">💰 Online Seller / Deal</option>
-  </select>
-  <textarea id="msg" placeholder="Paste the suspicious message here..."></textarea>
-  <button class="btn btn-red" id="scanBtn">🔍 ANALYZE MESSAGE</button>
-  <button class="btn btn-pro" id="proBtn">🔥 UNLOCK BRUTAL TRUTH PRO ($2.99)</button>
+  <p class="sub">Paste any text from your partner, boss, or a seller. Our AI exposes hidden manipulation, excuses, and scams instantly.</p>
+  <textarea id="msgInput" placeholder="Paste suspicious message here..."></textarea>
+  <button id="analyzeBtn" class="btn btn-main">🔍 ANALYZE MESSAGE</button>
 
-  <div class="res" id="result">
-    <div class="score" id="scoreTxt">88% RED FLAG</div>
-    <div class="verdict" id="verdictTxt">High Manipulation Alert</div>
-    <div class="box" id="analysisTxt"></div>
-    <div class="box" style="border-left:3px solid #22c55e" id="replyTxt"></div>
-    <div class="share">
-      <button class="sbtn" style="background:#22c55e" id="wa">WhatsApp</button>
-      <button class="sbtn" style="background:#000;border:1px solid #3f3f46" id="tw">X / Post</button>
-      <button class="sbtn" style="background:#e11d48" id="tt">Copy TikTok</button>
+  <div id="resultCard" class="card">
+    <div class="score-row">
+      <div id="scoreVal" class="score">0%</div>
+      <div id="titleVal" class="rtitle">ANALYZING...</div>
     </div>
+    <div id="analysisVal" class="analysis"></div>
+    <div class="reply-box">
+      <div style="font-size:11px;color:#71717a;font-weight:800;margin-bottom:4px">SUGGESTED SAVAGE REPLY:</div>
+      <div id="replyVal"></div>
+    </div>
+    <button id="copyReply" class="copy-btn">📋 Copy Reply</button>
   </div>
+
+  <button id="upgradeBtn" class="btn btn-pro">🔥 UNLOCK BRUTAL TRUTH PRO (€2.99)</button>
 </div>
 
-<div class="modal" id="payModal">
-  <div class="mbox">
-    <h2 style="color:#fbbf24;margin-bottom:8px">🔥 BRUTAL TRUTH PRO</h2>
-    <p style="font-size:13px;color:#d4d4d8;margin-bottom:14px">Get unlimited message scans, unfiltered psychological breakdown & savage reply generator for a one-time payment of <b>$2.99</b>.</p>
-    <button class="btn btn-pro" id="buyNow">💳 PAY $2.99 & UNLOCK</button>
-    <button class="btn" style="background:#27272a;font-size:13px" id="closeModal">Maybe Later</button>
+<div id="payModal" class="modal">
+  <div class="modal-box">
+    <h2>👑 UNLOCK UNLIMITED AI</h2>
+    <p>You used your 2 free checks. Unlock lifetime unlimited AI message scans, manipulation breakdowns, and savage replies for a one-time payment of <strong>€2.99</strong>.</p>
+    <button id="goPayBtn" class="btn btn-pro">💳 PAY €2.99 & UNLOCK</button>
+    <div id="closeModal" class="close-txt">Maybe later</div>
   </div>
 </div>
 
 <script>
-// OVDJE ZALIJEPI SVOJ LEMON SQUEEZY ILI STRIPE LINK ZA NAPLATU OD $2.99
-const PAYMENT_LINK = "https://buy.stripe.com/9B6cN53GQ6xS4Y21vx7wA00";
+const AI_URL = "https://" + "redflag-ai.zelo-oggy" + ".workers.dev";
+const PAY_URL = "https://" + "buy.stripe" + ".com/9B6cN53GQ6xS4Y21vx7wA00";
+
+if (location.search.includes("unlocked=1") || location.search.includes("vip=1")) {
+  localStorage.setItem("rf_pro", "1");
+}
 
 let isPro = localStorage.getItem("rf_pro") === "1";
-let used = parseInt(localStorage.getItem("rf_used") || "0", 10);
-let lastShare = "";
+let freeLeft = parseInt(localStorage.getItem("rf_free") ?? "2", 10);
 
-function updateBadge() {
-  const left = Math.max(0, 2 - used);
-  document.getElementById("credits").textContent = isPro ? "👑 PRO UNLIMITED" : `${left} Free Checks Left`;
-  if (isPro) document.getElementById("proBtn").style.display = "none";
+const badge = document.getElementById("statusBadge");
+const upgradeBtn = document.getElementById("upgradeBtn");
+const analyzeBtn = document.getElementById("analyzeBtn");
+const msgInput = document.getElementById("msgInput");
+const resultCard = document.getElementById("resultCard");
+const payModal = document.getElementById("payModal");
+
+function updateUI() {
+  if (isPro) {
+    badge.textContent = "👑 PRO UNLIMITED";
+    badge.classList.add("pro");
+    upgradeBtn.style.display = "none";
+  } else {
+    badge.textContent = `${Math.max(0, freeLeft)} Free Checks Left`;
+  }
 }
-updateBadge();
+updateUI();
 
-const FLAGS = [
-  { words: ["busy", "forgot", "battery", "died", "asleep", "phone", "later", "soon"], pct: 84, title: "Classic Avoidance & Excuse Pattern", desc: "Low effort excuse detected. When someone wants to reply, it takes 4 seconds. This phrasing shifts blame onto circumstances.", reply: "Suggested Reply: 'No worries, sounds like you have a lot going on. Let me know when your schedule actually clears up.'" },
-  { words: ["crazy", "overreacting", "dramatic", "fault", "you always", "never said", "sensitive"], pct: 94, title: "Gaslighting & Blame Shifting", desc: "Strong manipulation markers. Instead of addressing the issue, the sender attacks your reaction to make you doubt yourself.", reply: "Suggested Reply: 'I'm not overreacting, I'm setting a boundary. We can talk when you're ready to take accountability.'" },
-  { words: ["miss you", "u up", "wyd", "come over", "tonight", "bored", "alone"], pct: 79, title: "Late-Night Breadcrumbing", desc: "Zero genuine interest during the day, sudden attention only when convenient for them.", reply: "Suggested Reply: 'I'm not a last-minute option. Hit me up tomorrow if you want to make real plans.'" },
-  { words: ["trust me", "deposit", "urgent", "today only", "cash", "wire", "kindly", "promise"], pct: 97, title: "High-Pressure Scam / Trap Signal", desc: "Artificial urgency combined with trust appeals is the #1 indicator of deceit or financial manipulation.", reply: "Suggested Reply: 'I never rush decisions. Send full written details and I'll review it next week.'" }
-];
+upgradeBtn.onclick = () => payModal.style.display = "flex";
+document.getElementById("closeModal").onclick = () => payModal.style.display = "none";
+document.getElementById("goPayBtn").onclick = () => location.href = PAY_URL;
 
-document.getElementById("scanBtn").onclick = () => {
-  const text = document.getElementById("msg").value.trim();
-  const sender = document.getElementById("sender").value;
-  if (text.length < 3) return alert("Please paste a message first!");
-
-  if (!isPro && used >= 2) {
-    document.getElementById("payModal").style.display = "flex";
+analyzeBtn.onclick = async () => {
+  const text = msgInput.value.trim();
+  if (!text) return alert("Please paste a message first!");
+  if (!isPro && freeLeft <= 0) {
+    payModal.style.display = "flex";
     return;
   }
 
-  used++;
-  localStorage.setItem("rf_used", String(used));
-  updateBadge();
+  analyzeBtn.disabled = true;
+  analyzeBtn.textContent = "🧠 AI ANALYZING...";
 
-  const lower = text.toLowerCase();
-  let match = FLAGS.find(f => f.words.some(w => lower.includes(w)));
-  if (!match) {
-    const score = Math.min(92, 45 + (text.length % 45));
-    match = {
-      pct: score,
-      title: score > 65 ? "Subtle Mixed Signals Detected" : "Mostly Green Flag (Low Risk)",
-      desc: score > 65
-        ? `Analyzed for [${sender}]: Vague wording leaves room for deniability. Watch actions more than words.`
-        : `Analyzed for [${sender}]: Direct communication with no obvious manipulation triggers.`,
-      reply: score > 65
-        ? "Suggested Reply: 'Just to be clear, what exactly are you looking for here?'"
-        : "Suggested Reply: 'Sounds good to me, let's lock that in!'"
-    };
+  try {
+    const res = await fetch(AI_URL, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ text })
+    });
+    const data = await res.json();
+    if (data.error) throw new Error(data.error);
+
+    document.getElementById("scoreVal").textContent = `${data.score ?? 80}% RED FLAG`;
+    document.getElementById("titleVal").textContent = (data.title || "SUSPICIOUS INTENT").toUpperCase();
+    document.getElementById("analysisVal").textContent = data.analysis || "Hidden manipulation detected.";
+    document.getElementById("replyVal").textContent = data.reply || "Interesting perspective. Let's talk when you're ready to be honest.";
+    resultCard.style.display = "flex";
+
+    if (!isPro) {
+      freeLeft--;
+      localStorage.setItem("rf_free", String(freeLeft));
+      updateUI();
+    }
+  } catch (err) {
+    alert("AI connection busy, please try again in a second.");
+  } finally {
+    analyzeBtn.disabled = false;
+    analyzeBtn.textContent = "🔍 ANALYZE MESSAGE";
   }
-
-  document.getElementById("scoreTxt").textContent = `${match.pct}% RED FLAG`;
-  document.getElementById("verdictTxt").textContent = match.title;
-  document.getElementById("analysisTxt").textContent = isPro
-    ? `🔥 BRUTAL TRUTH (${sender}): ${match.desc} Do not ignore this pattern—people show who they are in small texts first.`
-    : `${match.desc} (Unlock Pro for Brutal Truth breakdown)`;
-  document.getElementById("replyTxt").textContent = match.reply;
-  document.getElementById("result").style.display = "block";
-
-  lastShare = `🚩 Red Flag AI rated my ${sender} text ${match.pct}% RED FLAG (${match.title})! Check yours: ${location.href}`;
 };
 
-document.getElementById("proBtn").onclick = () => document.getElementById("payModal").style.display = "flex";
-document.getElementById("closeModal").onclick = () => document.getElementById("payModal").style.display = "none";
-document.getElementById("buyNow").onclick = () => window.open(PAYMENT_LINK, "_blank");
-
-document.getElementById("wa").onclick = () => window.open(`https://whatsapp.com{encodeURIComponent(lastShare)}`, "_blank");
-document.getElementById("tw").onclick = () => window.open(`https://twitter.com{encodeURIComponent(lastShare)}`, "_blank");
-document.getElementById("tt").onclick = () => {
-  navigator.clipboard.writeText(lastShare + " #RedFlagAI #ToxicTexts");
-  alert("Copied! Paste it into your TikTok or Instagram caption.");
+document.getElementById("copyReply").onclick = () => {
+  navigator.clipboard.writeText(document.getElementById("replyVal").textContent);
+  document.getElementById("copyReply").textContent = "✅ Copied!";
+  setTimeout(() => document.getElementById("copyReply").textContent = "📋 Copy Reply", 1500);
 };
 </script>
 </body>
