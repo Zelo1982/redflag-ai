@@ -1,15 +1,3 @@
-export default {
-  async fetch(request, env) {
-    const cors = {
-      "Access-Control-Allow-Origin": "*",
-      "Access-Control-Allow-Methods": "POST, OPTIONS",
-      "Access-Control-Allow-Headers": "Content-Type"
-    };
-    if (request.method === "OPTIONS") return new Response(null, { headers: cors });
-
-    try {
-      const { text } = await request.json();
-      const response = await env.AI.run("@cf/meta/llama-3.1-8b-instruct-fast", {
         messages: [
           {
             role: "system",
@@ -19,7 +7,7 @@ export default {
         ]
       });
 
-      let raw = response.response || "{}";
+      let raw = typeof response.response === "string" ? response.response : JSON.stringify(response.response || {});
       const match = raw.match(/\{[\s\S]*\}/);
       const clean = match ? match[0] : "{}";
 
