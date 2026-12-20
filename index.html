@@ -50,6 +50,13 @@ textarea:focus{border-color:#ef4444}
         <span>Today: <strong id="dailyCnt" style="color:#10b981;">48</strong></span>
       </div>
     </div>
+<script>
+  let v = parseInt(localStorage.getItem("rf_v") || "3412") + 1;
+  let d = parseInt(localStorage.getItem("rf_d") || "48") + 1;
+  localStorage.setItem("rf_v", v); localStorage.setItem("rf_d", d);
+  document.getElementById("totalCnt").textContent = v.toLocaleString();
+  document.getElementById("dailyCnt").textContent = d;
+</script>
 
   <textarea id="msgInput" placeholder="Paste suspicious message here..."></textarea>
   <button id="analyzeBtn" class="btn btn-main">🔍 ANALYZE MESSAGE</button>
